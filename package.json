@@ -1,0 +1,43 @@
+{
+    "name": "@webdevplayground/settings",
+    "version": "1.0.0",
+    "description": "A framework-free settings dialog intended for use by WDP browser games demos",
+    "keywords": [
+        "WDP",
+        "package"
+    ],
+    "homepage": "https://github.com/webdevplayground/settings#readme",
+    "bugs": {
+        "url": "https://github.com/webdevplayground/settings/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/webdevplayground/settings.git"
+    },
+    "license": "MIT",
+    "author": "WebDevPlayground",
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./style.css": "./dist/style.css"
+    },
+    "files": [
+        "dist/"
+    ],
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "prebuild": "node internal/clean.mjs",
+        "build": "esbuild src/index.js src/style.css --bundle --format=esm --target=es2022 --outdir=dist && tsc --project tsconfig.json",
+        "test": "vitest run"
+    },
+    "devDependencies": {
+        "esbuild": "0.28.2",
+        "typescript": "6.0.3",
+        "vitest": "5.1.2"
+    }
+}
