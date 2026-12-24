@@ -17,7 +17,7 @@ Set up `@webdevplayground/settings` as an independently buildable npm package in
 
 ## 2. Establish and exercise the build
 
-1. Add a small ESM entry at `src/index.js` so the setup can prove the import path before the sound feature is built. Add a minimal package-scoped stylesheet to exercise the CSS export. The settings controls and the Tailwind styling mode follow in their respective milestones.
+1. Add a small ESM entry at `src/index.js` so the setup can prove the import path before the sound setting is built. Add a minimal package-scoped stylesheet to exercise the CSS export. The settings controls and the Tailwind styling mode follow in their respective milestones.
 2. Make `npm run build` produce `dist/index.js`, `dist/index.d.ts`, and `dist/style.css` from source. Start from a clean output directory so artifacts from a previous build cannot slip into a tarball. Ensure the runtime and type entry points resolve entirely from the published files.
 3. Replace the old `main` path with explicit package exports. Use these initial manifest fields and keep the `types` condition before the JavaScript fallback.
 

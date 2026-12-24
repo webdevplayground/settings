@@ -12,7 +12,7 @@ const packageRoot = fileURLToPath(new URL("../", import.meta.url));
 
 it("resolves the public JavaScript and CSS entry points", async () => {
     const consumer = `
-        import "@webdevplayground/settings";
+        import { Settings } from "@webdevplayground/settings";
         import { access } from "node:fs/promises";
         await access(new URL(import.meta.resolve("@webdevplayground/settings/style.css")));
     `;
@@ -50,6 +50,7 @@ it("packs the public files and excludes source and maintainer files", async () =
     expect(paths).toEqual(
         expect.arrayContaining([
             "LICENSE",
+            "LICENSE.lucide",
             "README.md",
             "package.json",
             "dist/index.js",

@@ -25,7 +25,8 @@
         "./style.css": "./dist/style.css"
     },
     "files": [
-        "dist/"
+        "dist/",
+        "LICENSE.lucide"
     ],
     "publishConfig": {
         "access": "public"
@@ -37,6 +38,7 @@
     },
     "devDependencies": {
         "esbuild": "0.28.2",
+        "lucide": "1.46.0",
         "typescript": "6.0.3",
         "vitest": "5.1.2"
     }
