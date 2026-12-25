@@ -1,0 +1,8 @@
+:root {
+  --wdp-settings-background: #fff;
+  --wdp-settings-text-color: #222;
+  --wdp-settings-border-color: #767676;
+  --wdp-settings-accent-color: #21634b;
+  --wdp-settings-accent-text-color: #fff;
+  --wdp-settings-backdrop: rgb(0 0 0 / 55%);
+}

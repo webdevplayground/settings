@@ -1,45 +1,65 @@
 {
-    "name": "@webdevplayground/settings",
-    "version": "1.0.0",
-    "description": "A framework-free settings dialog intended for use by WDP browser games demos",
-    "keywords": [
-        "WDP",
-        "package"
-    ],
-    "homepage": "https://github.com/webdevplayground/settings#readme",
-    "bugs": {
-        "url": "https://github.com/webdevplayground/settings/issues"
-    },
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/webdevplayground/settings.git"
-    },
-    "license": "MIT",
-    "author": "WebDevPlayground",
-    "type": "module",
-    "exports": {
-        ".": {
-            "types": "./dist/index.d.ts",
-            "default": "./dist/index.js"
-        },
-        "./style.css": "./dist/style.css"
-    },
-    "files": [
-        "dist/",
-        "LICENSE.lucide"
-    ],
-    "publishConfig": {
-        "access": "public"
-    },
-    "scripts": {
-        "prebuild": "node internal/clean.mjs",
-        "build": "esbuild src/index.js src/style.css --bundle --format=esm --target=es2022 --outdir=dist && tsc --project tsconfig.json",
-        "test": "vitest run"
-    },
-    "devDependencies": {
-        "esbuild": "0.28.2",
-        "lucide": "1.46.0",
-        "typescript": "6.0.3",
-        "vitest": "5.1.2"
+  "name": "@webdevplayground/settings",
+  "version": "1.0.0",
+  "description": "A framework-free settings dialog intended for use by WDP browser games demos",
+  "keywords": [
+    "WDP",
+    "package"
+  ],
+  "homepage": "https://github.com/webdevplayground/settings#readme",
+  "bugs": {
+    "url": "https://github.com/webdevplayground/settings/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webdevplayground/settings.git"
+  },
+  "license": "MIT",
+  "author": "WebDevPlayground",
+  "type": "module",
+  "imports": {
+    "#settings-icon-catalog": {
+      "settings-full": "lucide",
+      "default": "./src/approved-icon-catalog.js"
     }
+  },
+  "exports": {
+    "./lite": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/lite.js"
+    },
+    "./full": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/full.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./dist/tailwind.css"
+  },
+  "files": [
+    "dist/",
+    "LICENSE.lucide"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prebuild": "node internal/clean.mjs",
+    "build": "esbuild lite=src/index.js src/style.css src/tokens.css src/tailwind.css --bundle --format=esm --target=es2022 --outdir=dist && esbuild src/index.js --bundle --format=esm --target=es2022 --conditions=settings-full --outfile=dist/full.js && tsc --project tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier . --write --ignore-unknown",
+    "format:check": "prettier . --check --ignore-unknown"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.11.0",
+    "eslint-plugin-jsdoc": "65.10.0",
+    "globals": "16.5.0",
+    "lucide": "1.46.0",
+    "prettier": "3.9.8",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
 }

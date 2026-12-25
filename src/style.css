@@ -1,82 +1,94 @@
-.wdp-settings-dialog {
-    box-sizing: border-box;
-    width: min(25rem, calc(100% - min(2rem, 6vw)));
-    max-height: calc(100% - 2rem);
-    overflow: auto;
-    border: 1px solid var(--wdp-settings-border-color, #767676);
-    padding: min(1.5rem, 4vw);
-    background: var(--wdp-settings-background, #fff);
-    color: var(--wdp-settings-text-color, #222);
-    overflow-wrap: anywhere;
+@import "./tokens.css";
+
+.wdp-settings-dialog[data-wdp-settings-style="css"] {
+  box-sizing: border-box;
+  margin: auto;
+  width: min(25rem, calc(100% - min(2rem, 6vw)));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  border: 1px solid var(--wdp-settings-border-color);
+  padding: min(1.5rem, 4vw);
+  background: var(--wdp-settings-background);
+  color: var(--wdp-settings-text-color);
+  overflow-wrap: anywhere;
 }
 
-.wdp-settings-dialog[open] {
-    display: grid;
-    gap: 0.75rem;
+.wdp-settings-dialog[data-wdp-settings-style="css"][open] {
+  display: grid;
+  gap: 0.75rem;
 }
 
-.wdp-settings-dialog::backdrop {
-    background: var(--wdp-settings-backdrop, rgb(0 0 0 / 55%));
+.wdp-settings-dialog[data-wdp-settings-style="css"]::backdrop {
+  background: var(--wdp-settings-backdrop);
 }
 
-.wdp-settings-dialog .wdp-settings-title {
-    margin: 0;
+.wdp-settings-dialog[data-wdp-settings-style="css"]
+  :is(.wdp-settings-title, .wdp-settings-reason, .wdp-settings-status) {
+  margin: 0;
 }
 
-.wdp-settings-dialog button {
-    box-sizing: border-box;
-    min-height: 2.75rem;
-    min-width: 0;
-    border: 1px solid var(--wdp-settings-border-color, #767676);
-    padding: 0.5rem min(0.75rem, 3vw);
-    background: var(--wdp-settings-button-background, var(--wdp-settings-background, #fff));
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
+.wdp-settings-dialog[data-wdp-settings-style="css"] button {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  min-width: 0;
+  border: 1px solid var(--wdp-settings-border-color);
+  padding: 0.5rem min(0.75rem, 3vw);
+  background: var(
+    --wdp-settings-button-background,
+    var(--wdp-settings-background)
+  );
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
-.wdp-settings-dialog button:focus-visible {
-    outline: 3px solid var(--wdp-settings-focus-color, var(--wdp-settings-accent-color, #21634b));
-    outline-offset: 2px;
+.wdp-settings-dialog[data-wdp-settings-style="css"] button:focus-visible {
+  outline: 3px solid
+    var(--wdp-settings-focus-color, var(--wdp-settings-accent-color));
+  outline-offset: 2px;
 }
 
-.wdp-settings-dialog .wdp-settings-toggle {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.4em 0.6em;
-    text-align: start;
+.wdp-settings-dialog[data-wdp-settings-style="css"]
+  button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 
-.wdp-settings-dialog .wdp-settings-state {
-    margin-inline-start: auto;
-    padding-inline: 0.45em;
-    border: 1px solid currentColor;
+.wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4em 0.6em;
+  text-align: start;
 }
 
-.wdp-settings-dialog [aria-pressed="true"] .wdp-settings-state {
-    background: var(--wdp-settings-accent-color, #21634b);
-    color: var(--wdp-settings-accent-text-color, #fff);
+.wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-state {
+  margin-inline-start: auto;
+  padding-inline: 0.45em;
+  border: 1px solid currentColor;
 }
 
-.wdp-settings-dialog .wdp-settings-icon:empty {
-    display: none;
+.wdp-settings-dialog[data-wdp-settings-style="css"]
+  [aria-pressed="true"]
+  .wdp-settings-state {
+  background: var(--wdp-settings-accent-color);
+  color: var(--wdp-settings-accent-text-color);
 }
 
-.wdp-settings-dialog .wdp-settings-icon svg {
-    display: block;
-    width: 1.2em;
-    height: 1.2em;
+.wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-icon:empty {
+  display: none;
 }
 
-.wdp-settings-dialog .wdp-settings-status {
-    margin: 0;
+.wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-icon svg {
+  display: block;
+  width: 1.2em;
+  height: 1.2em;
 }
 
-.wdp-settings-dialog .wdp-settings-status:empty {
-    position: absolute;
+.wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-status:empty {
+  position: absolute;
 }
 
-.wdp-settings-dialog .wdp-settings-close {
-    justify-self: end;
+.wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-close {
+  justify-self: end;
 }

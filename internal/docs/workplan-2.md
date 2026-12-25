@@ -9,55 +9,55 @@ Workplan 1 established the ESM, CSS, and TypeScript entry points, the npm allowl
 Expose `Settings` as a named export and extend the native `EventTarget`. Construct it after the page markup is available, such as from a normal module script. Read the initial value synchronously so a game can set up audio before any user interaction.
 
 ```js
-import { Settings } from "@webdevplayground/settings";
+import { Settings } from "@webdevplayground/settings/lite";
 import "@webdevplayground/settings/style.css";
 
 const trigger = document.querySelector("#open-settings");
 if (!(trigger instanceof HTMLButtonElement)) {
-    throw new Error("The Settings button is missing.");
+  throw new Error("The Settings button is missing.");
 }
 
 const settings = new Settings({
-    trigger,
-    settings: {
-        autoHints: {
-            type: "toggle",
-            label: "Automatic hints",
-            defaultValue: true,
-            enabledText: "Hints will appear automatically.",
-            disabledText: "Use the Hint button to request a hint.",
-            icon: {
-                enabled: "lightbulb",
-                disabled: "lightbulb-off",
-            },
-        },
+  trigger,
+  settings: {
+    autoHints: {
+      type: "toggle",
+      label: "Automatic hints",
+      defaultValue: true,
+      enabledText: "Hints will appear automatically.",
+      disabledText: "Use the Hint button to request a hint.",
+      icon: {
+        enabled: "lightbulb",
+        disabled: "lightbulb-off",
+      },
     },
+  },
 });
 
 audio.setSoundEnabled(settings.getValue("sfx") === true);
 game.setAutomaticHints(settings.getValue("autoHints") === true);
 
 settings.addEventListener("change", ({ detail }) => {
-    if (detail.key === "sfx") {
-        audio.setSoundEnabled(detail.value);
-    }
-    if (detail.key === "autoHints") {
-        game.setAutomaticHints(detail.value);
-    }
+  if (detail.key === "sfx") {
+    audio.setSoundEnabled(detail.value);
+  }
+  if (detail.key === "autoHints") {
+    game.setAutomaticHints(detail.value);
+  }
 });
 ```
 
 `audio` and `game` belong to the consumer. An omitted `sfx` entry includes the default sound-effects setting. Use `settings: { sfx: false }` to omit it, or `persist: false` to keep all changes in memory for the lifetime of the instance.
 
-| API | Behavior for this milestone |
-| --- | --- |
-| `trigger` | Optional button element. When supplied, Settings binds its click and maintains its relationship to the dialog. With no trigger, the game uses `open()` and `close()`. |
-| `settings` | Optional map of setting IDs to booleans or plain configuration objects. Omitted built-ins and explicit `true` use the default configuration. `false` excludes a built-in. An object at a built-in ID overrides its configuration while keeping its behavior. An object at a new ID declares a custom setting. Render built-ins in their default order and append custom entries in map order. An empty map uses the same defaults as omission. |
-| `persist` | Optional boolean, defaulting to `true`. An explicit `false` bypasses storage entirely. |
-| `storageKey` | Optional nonempty string. Default to `wdp-settings` so WDP games on the same origin can share preferences. Supply a game-specific key for isolation. |
-| `getValue(id)` | Returns the current value, a boolean for a toggle in this milestone, or `undefined` for an excluded or unknown setting. |
-| `open()`, `close()` | Open and close the native modal. Repeating either call in the same state leaves it there and produces no duplicate lifecycle event. |
-| `destroy()` | Close and remove the dialog, detach owned listeners, and release the trigger relationship. Repeating it is safe. Saved preferences remain available on the next construction. |
+| API                 | Behavior for this milestone                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trigger`           | Optional button element. When supplied, Settings binds its click and maintains its relationship to the dialog. With no trigger, the game uses `open()` and `close()`.                                                                                                                                                                                                                                                                          |
+| `settings`          | Optional map of setting IDs to booleans or plain configuration objects. Omitted built-ins and explicit `true` use the default configuration. `false` excludes a built-in. An object at a built-in ID overrides its configuration while keeping its behavior. An object at a new ID declares a custom setting. Render built-ins in their default order and append custom entries in map order. An empty map uses the same defaults as omission. |
+| `persist`           | Optional boolean, defaulting to `true`. An explicit `false` bypasses storage entirely.                                                                                                                                                                                                                                                                                                                                                         |
+| `storageKey`        | Optional nonempty string. Default to `wdp-settings` so WDP games on the same origin can share preferences. Supply a game-specific key for isolation.                                                                                                                                                                                                                                                                                           |
+| `getValue(id)`      | Returns the current value, a boolean for a toggle in this milestone, or `undefined` for an excluded or unknown setting.                                                                                                                                                                                                                                                                                                                        |
+| `open()`, `close()` | Open and close the native modal. Repeating either call in the same state leaves it there and produces no duplicate lifecycle event.                                                                                                                                                                                                                                                                                                            |
+| `destroy()`         | Close and remove the dialog, detach owned listeners, and release the trigger relationship. Repeating it is safe. Saved preferences remain available on the next construction.                                                                                                                                                                                                                                                                  |
 
 For this milestone, `sfx` is the only built-in and `toggle` is the only custom type. Register the other built-ins and add new control types when their milestones arrive. A new ID needs a `type: "toggle"` configuration, a nonempty `label`, and a boolean `defaultValue`. Optional `enabledText` and `disabledText` supply live status messages. Optional `icon` is a name or an `{ enabled, disabled }` pair of names. Document the supported icon names in internal docs and include `lightbulb` and `lightbulb-off` for the pilot. Built-in toggle overrides can omit `type`, `label`, and `defaultValue` to inherit them. Validate the map and entries before touching storage or the DOM. Report the setting ID and invalid field for unsupported types, unknown IDs with boolean values, and invalid configurations.
 
@@ -89,13 +89,13 @@ Dispatch `change` once per effective toggle change with `{ key, value, previousV
 
 Follow the TDD guidelines from [workplan 1](workplan-1.md). Write failing tests around the public contract, confirm the failures, then implement and refactor. Use Vitest test names like `it("restores a saved mute preference")`. Keep deterministic setting and storage checks in Vitest and use WDP’s existing Playwright suite for browser-only behavior. Cover distinct happy paths, edge cases, and failures. Assert events, states, and observable behavior. Keep labels and layout details flexible where they can change without affecting the contract.
 
-| Area | Verification |
-| --- | --- |
-| Settings map and defaults | Check that `sfx` is included by default and with `true`, can be configured, and is omitted with `false`. Exercise a valid custom toggle and invalid configurations. Confirm initial values are readable before the dialog opens. |
-| Changes and event timing | Toggle the built-in and custom settings and check that pressed state, `getValue()`, and the event payload agree when each listener runs. Verify one event per toggle and no initial event. Confirm the game’s audio response in the pilot. |
-| Persistence | Exercise saved `false`, malformed data, blocked reads, and failed writes. Verify persistence on reload, preserving shared values across instances with different settings maps, isolation with another key, and zero storage access with `persist: false`. |
-| Native browser behavior | Use the `wdp-browser-testing` skill and the existing WDP Playwright scope for focused pilot coverage. Verify keyboard opening, focus placement, background isolation, Close and native Escape, focus restoration, and cleanup. Check a stable accessible name, pressed state, optional live status updates, and decorative icons. Check narrow and enlarged layouts and use `screen-reader-testing` for a spot check when a reader is available. |
-| Published shape | Build, run the pack check, then install the actual tarball in a clean consumer. Confirm JavaScript, CSS, and TypeScript resolution and that npm continues to exclude `internal/`. |
+| Area                      | Verification                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Settings map and defaults | Check that `sfx` is included by default and with `true`, can be configured, and is omitted with `false`. Exercise a valid custom toggle and invalid configurations. Confirm initial values are readable before the dialog opens.                                                                                                                                                                                                                 |
+| Changes and event timing  | Toggle the built-in and custom settings and check that pressed state, `getValue()`, and the event payload agree when each listener runs. Verify one event per toggle and no initial event. Confirm the game’s audio response in the pilot.                                                                                                                                                                                                       |
+| Persistence               | Exercise saved `false`, malformed data, blocked reads, and failed writes. Verify persistence on reload, preserving shared values across instances with different settings maps, isolation with another key, and zero storage access with `persist: false`.                                                                                                                                                                                       |
+| Native browser behavior   | Use the `wdp-browser-testing` skill and the existing WDP Playwright scope for focused pilot coverage. Verify keyboard opening, focus placement, background isolation, Close and native Escape, focus restoration, and cleanup. Check a stable accessible name, pressed state, optional live status updates, and decorative icons. Check narrow and enlarged layouts and use `screen-reader-testing` for a spot check when a reader is available. |
+| Published shape           | Build, run the pack check, then install the actual tarball in a clean consumer. Confirm JavaScript, CSS, and TypeScript resolution and that npm continues to exclude `internal/`.                                                                                                                                                                                                                                                                |
 
 Run the package and pilot checks from the WDP root after implementation.
 

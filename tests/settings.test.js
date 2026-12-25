@@ -1,58 +1,88 @@
-import { expect, it, vi } from "vitest";
-import { IconRegistry } from "../src/icons.js";
+import { expect, it } from "vitest";
 import { resolveSettings } from "../src/settings.js";
 
-it("includes the sound toggle by default and with an explicit true", () => {
-    for (const configuration of [undefined, {}, { sfx: true }]) {
-        const [sound] = resolveSettings(configuration);
-        expect(sound.id).toBe("sfx");
-        expect(sound.defaultValue).toBe(true);
-        expect(sound.nextValue(sound.defaultValue)).toBe(false);
-    }
+it("includes the built-ins in order and appends custom settings", () => {
+  const settings = resolveSettings({
+    hints: { type: "toggle", label: "Hints", defaultValue: false },
+  });
+
+  expect(settings.map(({ id }) => id)).toEqual([
+    "sfx",
+    "music",
+    "reducedMotion",
+    "darkMode",
+    "fullscreen",
+    "hints",
+  ]);
+  expect(settings.find(({ id }) => id === "music").defaultValue).toBe(true);
 });
 
-it("omits disabled built-ins and keeps custom toggle values", () => {
-    const settings = resolveSettings({
-        sfx: false,
-        hints: { type: "toggle", label: "Hints", defaultValue: false },
-    });
-
-    expect(settings.map(({ id }) => id)).toEqual(["hints"]);
-    expect(settings[0].nextValue(settings[0].defaultValue)).toBe(true);
+it("includes explicitly enabled built-ins with their defaults", () => {
+  const settings = resolveSettings({ sfx: true });
+  expect(settings.find(({ id }) => id === "sfx").defaultValue).toBe(true);
 });
 
-it("applies a built-in override while preserving its toggle behavior", () => {
-    const [sound] = resolveSettings({ sfx: { defaultValue: false } });
+it("omits disabled built-ins and toggles a custom setting from its configured default", () => {
+  const settings = resolveSettings({
+    sfx: false,
+    music: false,
+    reducedMotion: false,
+    darkMode: false,
+    fullscreen: false,
+    hints: { type: "toggle", label: "Hints", defaultValue: false },
+  });
 
-    expect(sound.defaultValue).toBe(false);
-    expect(sound.nextValue(false)).toBe(true);
+  expect(settings.map(({ id }) => id)).toEqual(["hints"]);
+  const hints = settings.find(({ id }) => id === "hints");
+  expect(hints.defaultValue).toBe(false);
+  expect(hints.nextValue(hints.defaultValue)).toBe(true);
 });
 
-it("accepts Lucide names registered by the game for custom toggles", () => {
-    const icons = new IconRegistry({ star: () => [["path", { d: "M0 0h1" }]] });
-    const [setting] = resolveSettings({
-        sfx: false,
-        bonus: { type: "toggle", label: "Bonus", defaultValue: true, icon: "star" },
-    }, icons);
-
-    expect(setting.configuration.icon).toBe("star");
+it("applies a built-in override independently of other settings", () => {
+  const settings = resolveSettings({ music: { defaultValue: false } });
+  expect(settings.find(({ id }) => id === "music").defaultValue).toBe(false);
+  expect(settings.find(({ id }) => id === "sfx").defaultValue).toBe(true);
 });
 
-it("falls back to no icon when a game-provided loader rejects", async () => {
-    const load = vi.fn().mockRejectedValue(new Error("Icon unavailable"));
-    const icons = new IconRegistry({ star: load });
+it("rejects a fullscreen default because fullscreen comes from the browser", () => {
+  expect(() =>
+    resolveSettings({ fullscreen: { defaultValue: false } }),
+  ).toThrow(/fullscreen.*defaultValue/);
+});
 
-    await expect(icons.get("star")).resolves.toBeUndefined();
-    await expect(icons.get("star")).resolves.toBeUndefined();
-    expect(load).toHaveBeenCalledTimes(1);
+const toggle = { type: "toggle", label: "Custom", defaultValue: true };
+it("accepts a pair of approved icon names", () => {
+  const icon = { enabled: "lightbulb", disabled: "lightbulb-off" };
+  const settings = resolveSettings({ custom: { ...toggle, icon } });
+
+  expect(settings.find(({ id }) => id === "custom").configuration.icon).toEqual(
+    icon,
+  );
 });
 
 it.each([
-    [true, /custom.*type/],
-    [{ type: "range", label: "Custom", defaultValue: 0 }, /custom.*type/],
-    [{ type: "toggle", label: "", defaultValue: true }, /custom.*label/],
-    [{ type: "toggle", label: "Custom", defaultValue: "on" }, /custom.*defaultValue/],
-    [{ type: "toggle", label: "Custom", defaultValue: true, icon: "missing" }, /custom.*icon/],
-])("reports the setting ID and invalid field", (custom, problem) => {
+  ["an invalid entry", true, /custom.*type/],
+  ["an unknown type", { ...toggle, type: "range" }, /custom.*type/],
+  ["a blank label", { ...toggle, label: "" }, /custom.*label/],
+  [
+    "a nonboolean default",
+    { ...toggle, defaultValue: "on" },
+    /custom.*defaultValue/,
+  ],
+  ["an unknown icon", { ...toggle, icon: "missing" }, /custom.*icon/],
+  [
+    "a catalog icon outside the approved set",
+    { ...toggle, icon: "grid-2x2-plus" },
+    /custom.*icon/,
+  ],
+  [
+    "raw SVG data",
+    { ...toggle, icon: [["circle", { cx: 12, cy: 12, r: 6 }]] },
+    /custom.*icon/,
+  ],
+])(
+  "reports the setting ID and invalid field for %s",
+  (_case, custom, problem) => {
     expect(() => resolveSettings({ custom })).toThrow(problem);
-});
+  },
+);
