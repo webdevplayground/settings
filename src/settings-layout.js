@@ -11,12 +11,14 @@ import { isBuiltInSetting } from "./settings.js";
  * @property {string} id
  * @property {readonly (keyof BuiltInSettings | Id)[]} items
  * @property {LayoutDirection} [direction]
+ * @property {string} [label]
  */
 /**
  * @typedef {object} ResolvedGroup
  * @property {string} id
  * @property {LayoutDirection} direction
  * @property {ToggleSetting[]} settings
+ * @property {string} [label]
  */
 
 export class SettingsLayout {
@@ -52,7 +54,7 @@ export class SettingsLayout {
     const groupIds = new Set();
 
     for (const [index, entry] of layout.entries()) {
-      const { id, items, direction } = SettingsLayout.#validateGroup(
+      const { id, items, direction, label } = SettingsLayout.#validateGroup(
         entry,
         index,
       );
@@ -68,7 +70,7 @@ export class SettingsLayout {
         assignedIds,
       );
       if (groupSettings.length) {
-        groups.push({ id, direction, settings: groupSettings });
+        groups.push({ id, direction, label, settings: groupSettings });
       }
     }
     return groups;
@@ -110,15 +112,20 @@ export class SettingsLayout {
   /**
    * @param {unknown} entry
    * @param {number} index
-   * @returns {{id: string, items: unknown[], direction: LayoutDirection}}
+   * @returns {{id: string, items: unknown[], direction: LayoutDirection, label?: string}}
    */
   static #validateGroup(entry, index) {
     if (!Setting.isPlainObject(entry)) {
       throw new TypeError(`layout[${index}] must be a plain object.`);
     }
-    const { id, items, direction = "stack" } = entry;
+    const { id, items, direction = "stack", label } = entry;
     if (typeof id !== "string" || !id.trim()) {
       throw new TypeError(`layout[${index}].id must be a nonempty string.`);
+    }
+    if (label !== undefined && (typeof label !== "string" || !label.trim())) {
+      throw new TypeError(
+        `Layout group "${id}" label must be a nonempty string.`,
+      );
     }
     if (!Array.isArray(items) || !items.length) {
       throw new TypeError(
@@ -130,6 +137,6 @@ export class SettingsLayout {
         `Layout group "${id}" direction must be "stack" or "row".`,
       );
     }
-    return { id, items, direction };
+    return { id, items, direction, label };
   }
 }

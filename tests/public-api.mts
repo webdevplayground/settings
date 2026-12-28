@@ -17,7 +17,12 @@ new Settings({
     },
   },
   layout: [
-    { id: "mixed", items: ["hints", "music"], direction: "row" },
+    {
+      id: "mixed",
+      label: "Quick settings",
+      items: ["hints", "music"],
+      direction: "row",
+    },
   ] as const,
   links: [{ label: "Help", url: "/help", icon: "star" }] as const,
 });
@@ -58,5 +63,7 @@ new Settings({
 });
 // @ts-expect-error Only built-in and configured custom setting IDs can be grouped.
 new Settings({ layout: [{ id: "audio", items: ["missing"] }] });
+// @ts-expect-error Group labels must be strings.
+new Settings({ layout: [{ id: "audio", label: 5, items: ["music"] }] });
 // @ts-expect-error A link requires a URL.
 new Settings({ links: [{ label: "Help" }] });

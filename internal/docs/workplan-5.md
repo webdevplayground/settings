@@ -24,7 +24,9 @@ const settings = new Settings({
     },
     reducedMotion: { appearance: "checkmark" },
   },
-  layout: [{ id: "audio", items: ["music", "sfx"], direction: "row" }],
+  layout: [
+    { id: "audio", label: "Sound", items: ["music", "sfx"], direction: "row" },
+  ],
   links: [
     { label: "How to play", url: "/how-to-play", icon: "star" },
     { label: "Credits", url: "/credits" },
@@ -39,6 +41,7 @@ Both public entry points accept these options. The example uses `/full` for icon
 | `settings[id].appearance` | `"text"` by default, `"checkmark"`, or `"icon-only"`. Available for built-in overrides and custom toggles.            |
 | `layout`                  | An ordered array of groups. Each has an `id`, an `items` array of setting IDs, and an optional `direction`.           |
 | `layout[group].direction` | `"stack"` by default or `"row"` for a wrapping row.                                                                   |
+| `layout[group].label`     | Optional nonempty text displayed before the controls and used as the group's accessible name.                         |
 | `links`                   | An ordered array of objects with `label`, `url`, and an optional single Lucide `icon`. Below the settings by default. |
 
 Omitted `layout` and `links` values act as empty arrays. Layout references the settings map, so a game can arrange its controls separately from setting defaults and behavior. Setting IDs, `getValue(id)`, the `change` event detail, and the storage schema stay consistent across all appearances.
@@ -71,7 +74,7 @@ Add the options to `SettingsOptions` in `src/index.js`. Give the public declarat
 In `src/settings-dialog.js`, add a content wrapper with a settings container and an optional links container. Each setting item wraps its toggle button and availability description. Groups wrap the assigned items. Keep the title, live status, and Close button at the dialog level so a multi-column content layout leaves them in their usual positions.
 
 1. Keep one native toggle button per setting. All appearances use its stable accessible name and `aria-pressed` state. When a setting becomes unavailable, keep the existing focusable `aria-disabled` behavior and connect the explanation through `aria-describedby`. Leave the live status and native Escape and focus handling in place. [WAI toggle button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
-2. In text appearance, show the visible label and On/Off badge, with the optional icon. In checkmark appearance, show the visible label and an outlined state indicator with a clear check for the enabled state. In icon-only appearance, visually hide the label while retaining the accessible name. Show the configured icon and a compact non-color state cue. The check indicator is package-owned and does not consume a catalog icon.
+2. In text appearance, show the visible label and On/Off badge, with the optional icon. In checkmark appearance, show the visible label and an outlined state indicator with a clear check for the enabled state. In icon-only appearance, show only the configured icon and visually hide the label while retaining the accessible name. Games can configure different icons for each state or style a single icon with `[aria-pressed]`. The check indicator is package-owned and does not consume a catalog icon.
 3. Reuse the existing icon renderer and pre-rendering for toggle state icons. Render static link icons with the same helper and keep them in their anchor containers. Update each toggle in place when its value or availability changes. This preserves focus and prevents a device-driven change from replacing or reordering controls.
 4. Render the resolved groups, then ungrouped settings, then links. Use the resolved order as DOM order so keyboard navigation matches visual grouping. Treat `direction: "row"` as a wrapping arrangement of independently focusable buttons.
 5. Render each link as a native anchor with `target="_blank"` and `rel="noopener"`. Set the developer's label as text and give the link an accessible description that explains it opens in a new tab. A configured icon is decorative. Following a link leaves the dialog open in the game tab. Settings values, storage, and `change` events apply to toggles.
@@ -87,6 +90,7 @@ Keep existing public appearance tokens and the existing dialog, toggle, icon, st
 | `.wdp-settings-content`                                                                    | Arrange the settings and links together, including columns.                        |
 | `.wdp-settings-controls`, `.wdp-settings-links`                                            | Style the settings and links containers.                                           |
 | `.wdp-settings-group[data-wdp-settings-group]`                                             | Target a group by ID. Use `data-wdp-settings-direction` for its row or stack mode. |
+| `.wdp-settings-group-label`, `.wdp-settings-group-items`                                   | Style the text and controls container of a labeled group.                          |
 | `.wdp-settings-item[data-wdp-setting]`                                                     | Target a setting by ID and style its button and reason together.                   |
 | `[data-wdp-settings-appearance]`                                                           | Read the item's resolved appearance.                                               |
 | `.wdp-settings-toggle`, `.wdp-settings-link`                                               | Style the interactive controls.                                                    |

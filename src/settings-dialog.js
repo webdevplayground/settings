@@ -52,7 +52,7 @@ export class SettingsDialog {
   #events = new AbortController();
   #open = false;
   #destroyed = false;
-  /** @type {Map<string, {setting: ToggleSetting, button: HTMLButtonElement, state: HTMLSpanElement, icon: HTMLSpanElement, iconNodes: Map<string, Element>, reason: HTMLParagraphElement}>} */
+  /** @type {Map<string, {setting: ToggleSetting, button: HTMLButtonElement, state: HTMLSpanElement | undefined, icon: HTMLSpanElement, iconNodes: Map<string, Element>, reason: HTMLParagraphElement}>} */
   #controls = new Map();
   #status;
 
@@ -183,8 +183,8 @@ export class SettingsDialog {
     const controls = document.createElement("div");
     controls.className =
       "wdp-settings-controls grid min-w-0 content-start gap-3";
-    for (const group of layout.groups) {
-      controls.append(this.#createGroup(group, onToggle));
+    for (const [index, group] of layout.groups.entries()) {
+      controls.append(this.#createGroup(group, index, onToggle));
     }
     for (const setting of layout.ungrouped) {
       this.#addToggle(controls, setting, onToggle);
@@ -194,19 +194,42 @@ export class SettingsDialog {
 
   /**
    * @param {ResolvedGroup} group
+   * @param {number} index
    * @param {(id: string) => void} onToggle
    */
-  #createGroup({ id, direction, settings }, onToggle) {
+  #createGroup({ id, direction, settings, label }, index, onToggle) {
     const group = document.createElement("div");
     const flowClasses =
       direction === "row" ? "flex flex-wrap items-start" : "grid";
     group.className = `wdp-settings-group min-w-0 gap-3 ${flowClasses}`;
     group.dataset.wdpSettingsGroup = id;
     group.dataset.wdpSettingsDirection = direction;
+    let items = group;
+    if (label !== undefined) {
+      this.#addGroupLabel(group, label, index);
+      items = document.createElement("div");
+      items.className = `wdp-settings-group-items min-w-0 gap-3 ${flowClasses}`;
+      group.append(items);
+    }
     for (const setting of settings) {
-      this.#addToggle(group, setting, onToggle);
+      this.#addToggle(items, setting, onToggle);
     }
     return group;
+  }
+
+  /**
+   * @param {HTMLElement} group
+   * @param {string} label
+   * @param {number} index
+   */
+  #addGroupLabel(group, label, index) {
+    const text = document.createElement("span");
+    text.className = "wdp-settings-group-label max-w-full self-center";
+    text.id = `${this.#dialog.id}-group-label-${index + 1}`;
+    text.textContent = label;
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-labelledby", text.id);
+    group.append(text);
   }
 
   /**
@@ -287,7 +310,10 @@ export class SettingsDialog {
     reason.className = "wdp-settings-reason m-0 mt-1";
     reason.id = `${this.#dialog.id}-reason-${this.#controls.size + 1}`;
     reason.hidden = true;
-    button.append(icon, label, state);
+    button.append(icon, label);
+    if (state) {
+      button.append(state);
+    }
     item.append(button, reason);
     return { item, button, state, icon, reason };
   }
@@ -296,6 +322,10 @@ export class SettingsDialog {
    * @param {ToggleAppearance} appearance
    */
   #createToggleState(appearance) {
+    if (appearance === "icon-only") {
+      return undefined;
+    }
+
     const state = document.createElement("span");
     state.className =
       appearance === "text"
@@ -367,9 +397,9 @@ export class SettingsDialog {
     }
     reason.textContent = unavailableReason;
     reason.hidden = !unavailableReason;
-    if (configuration.appearance === "text") {
+    if (state && configuration.appearance === "text") {
       state.textContent = value ? "On" : "Off";
-    } else {
+    } else if (state) {
       state.textContent = value ? "✓" : "";
     }
     const iconName =

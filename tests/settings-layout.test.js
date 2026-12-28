@@ -10,20 +10,26 @@ const settings = resolveSettings({
 it("groups controls in the configured order and leaves the remaining controls in their original order", () => {
   const layout = new SettingsLayout(
     [
-      { id: "audio", items: ["music", "sfx"], direction: "row" },
+      {
+        id: "audio",
+        label: "Sound",
+        items: ["music", "sfx"],
+        direction: "row",
+      },
       { id: "extras", items: ["hints", "darkMode"] },
     ],
     settings,
   );
 
   expect(
-    layout.groups.map(({ id, direction, settings }) => ({
+    layout.groups.map(({ id, label, direction, settings }) => ({
       id,
+      label,
       direction,
       items: settings.map(({ id }) => id),
     })),
   ).toEqual([
-    { id: "audio", direction: "row", items: ["sfx"] },
+    { id: "audio", label: "Sound", direction: "row", items: ["sfx"] },
     { id: "extras", direction: "stack", items: ["hints", "darkMode"] },
   ]);
   expect(layout.ungrouped.map(({ id }) => id)).toEqual([
@@ -34,7 +40,7 @@ it("groups controls in the configured order and leaves the remaining controls in
 
 it("omits a group containing only disabled settings", () => {
   const layout = new SettingsLayout(
-    [{ id: "muted", items: ["music"] }],
+    [{ id: "muted", label: "Music", items: ["music"] }],
     settings,
   );
 
@@ -45,6 +51,16 @@ it("omits a group containing only disabled settings", () => {
 it.each([
   ["a non-array layout", null, /layout.*array/],
   ["a blank ID", [{ id: " ", items: ["sfx"] }], /id/],
+  [
+    "a blank label",
+    [{ id: "audio", label: " ", items: ["sfx"] }],
+    /audio.*label/,
+  ],
+  [
+    "a non-text label",
+    [{ id: "audio", label: 5, items: ["sfx"] }],
+    /audio.*label/,
+  ],
   ["an empty group", [{ id: "audio", items: [] }], /audio.*items/],
   [
     "an unknown direction",

@@ -65,7 +65,8 @@
     .wdp-settings-content,
     .wdp-settings-controls,
     .wdp-settings-links,
-    .wdp-settings-group
+    .wdp-settings-group,
+    .wdp-settings-group-items
   ) {
   display: grid;
   min-width: 0;
@@ -74,10 +75,18 @@
 }
 
 .wdp-settings-dialog[data-wdp-settings-style="css"]
-  .wdp-settings-group[data-wdp-settings-direction="row"] {
+  .wdp-settings-group[data-wdp-settings-direction="row"],
+.wdp-settings-dialog[data-wdp-settings-style="css"]
+  .wdp-settings-group[data-wdp-settings-direction="row"]
+  > .wdp-settings-group-items {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
+}
+
+.wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-group-label {
+  max-width: 100%;
+  align-self: center;
 }
 
 .wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-item {
@@ -111,10 +120,7 @@
 }
 
 .wdp-settings-dialog[data-wdp-settings-style="css"]
-  :is(
-    [data-wdp-settings-appearance="checkmark"],
-    [data-wdp-settings-appearance="icon-only"]
-  )
+  [data-wdp-settings-appearance="checkmark"]
   .wdp-settings-state {
   display: inline-grid;
   min-width: 1.3em;

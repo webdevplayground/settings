@@ -65,7 +65,7 @@ The default `wdp-settings` key shares player preferences across same-origin game
 
 ## Arrange settings and links
 
-Use the `appearance` option on any toggle. The default `"text"` shows a label and an On/Off badge. Use `"checkmark"` for a visible label with a check indicator or `"icon-only"` for an icon with a compact check indicator. An icon-only toggle requires a supported icon or an enabled/disabled icon pair. The accessible name remains the configured label in all appearances.
+Use the `appearance` option on any toggle. The default `"text"` shows a label and an On/Off badge. Use `"checkmark"` for a visible label with a check indicator or `"icon-only"` to show just the icon. An icon-only toggle requires a supported icon or an enabled/disabled icon pair. The configured label and `aria-pressed` expose the toggle's name and state to assistive technology. Use distinct icons or style a single icon with `[aria-pressed]` to show state visually.
 
 ```js
 const settings = new Settings({
@@ -81,7 +81,14 @@ const settings = new Settings({
     sfx: { appearance: "icon-only", icon: "volume-2" },
     reducedMotion: { appearance: "checkmark" },
   },
-  layout: [{ id: "quick", items: ["autoHints", "sfx"], direction: "row" }],
+  layout: [
+    {
+      id: "quick",
+      label: "Quick controls",
+      items: ["autoHints", "sfx"],
+      direction: "row",
+    },
+  ],
   links: [
     { label: "How to play", url: "./guide.html", icon: "star" },
     { label: "Credits", url: "./guide.html#credits" },
@@ -90,6 +97,8 @@ const settings = new Settings({
 ```
 
 Groups and the settings inside them follow the order you supply. Use a unique ID for each group and assign a setting once. Groups stack by default. A row wraps when the controls run out of room. Disabled built-ins are skipped, groups with no remaining controls disappear, and unlisted settings follow the groups in their default order.
+
+An optional nonempty `label` names the group for assistive technology and displays text before its controls. On a row, the label sits beside the controls when space allows. The controls can wrap below it. In a stack, the label sits above the controls.
 
 Links accept HTTP and HTTPS destinations, including relative URLs resolved against the document's base URL. The package validates the URL and optional Lucide name, and renders the label as text. The accessible description announces that each link opens in a new tab. The native link opens without access to the game through `window.opener`, and the dialog stays open in the game tab. Only toggles have saved values and emit Settings change events.
 
@@ -100,6 +109,7 @@ Use the same CSS hooks with plain CSS or Tailwind.
 - `.wdp-settings-dialog` scopes overrides to the dialog. Set `--wdp-settings-dialog-width` to change its preferred width from the default `25rem`.
 - `.wdp-settings-content` contains `.wdp-settings-controls` and, when provided, `.wdp-settings-links`. Use the content wrapper to arrange the two containers.
 - `.wdp-settings-group` exposes its configured ID through `data-wdp-settings-group` and its row or stack mode through `data-wdp-settings-direction`.
+- Labeled groups expose `.wdp-settings-group-label` for the label and `.wdp-settings-group-items` for the controls container.
 - `.wdp-settings-item` exposes the setting's ID through `data-wdp-setting` and its resolved appearance through `data-wdp-settings-appearance`. It contains the toggle and any availability reason.
 - `.wdp-settings-toggle`, `.wdp-settings-link`, `.wdp-settings-label`, `.wdp-settings-icon`, `.wdp-settings-state`, and `.wdp-settings-reason` target the controls and their parts. Use `aria-pressed` and `aria-disabled` on toggles for state styling.
 
