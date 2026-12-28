@@ -1,18 +1,20 @@
 import { renderIcons } from "./icons.js";
 
-/** @import {ToggleIcon, ToggleSetting} from "./toggle-setting.js" */
+/** @import {LinkItem} from "./link-item.js" */
+/** @import {ResolvedGroup, SettingsLayout} from "./settings-layout.js" */
+/** @import {ToggleAppearance, ToggleIcon, ToggleSetting} from "./toggle-setting.js" */
 
 let nextDialogId = 0;
 
 const dialogClasses = [
-  "wdp-settings-dialog box-border m-auto w-[min(25rem,calc(100%_-_min(2rem,6vw)))]",
+  "wdp-settings-dialog box-border m-auto w-[min(var(--wdp-settings-dialog-width,25rem),calc(100%_-_min(2rem,6vw)))]",
   "max-h-[calc(100%_-_2rem)] overflow-auto [overflow-wrap:anywhere] open:grid gap-3",
   "border border-solid border-[var(--wdp-settings-border-color)] p-[min(1.5rem,4vw)]",
   "bg-[var(--wdp-settings-background)] text-[color:var(--wdp-settings-text-color)]",
   "backdrop:bg-[var(--wdp-settings-backdrop)]",
 ].join(" ");
 
-const buttonClasses = [
+const controlClasses = [
   "box-border min-h-11 min-w-0 cursor-pointer border border-solid border-[var(--wdp-settings-border-color)]",
   "bg-[var(--wdp-settings-button-background,var(--wdp-settings-background))] px-[min(.75rem,3vw)] py-2 text-inherit [font:inherit]",
   "focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2",
@@ -20,15 +22,18 @@ const buttonClasses = [
 ].join(" ");
 
 const stateClasses = [
-  "wdp-settings-state ms-auto border border-solid border-current px-[.45em]",
+  "wdp-settings-state ms-auto border border-solid border-current",
   "group-aria-pressed/settings:bg-[var(--wdp-settings-accent-color)]",
   "group-aria-pressed/settings:text-[color:var(--wdp-settings-accent-text-color)]",
 ].join(" ");
 
+const visuallyHiddenClasses = "wdp-settings-visually-hidden sr-only";
+
 /**
  * @typedef {object} DialogOptions
  * @property {HTMLButtonElement} [trigger]
- * @property {ToggleSetting[]} settings
+ * @property {SettingsLayout} layout
+ * @property {LinkItem[]} links
  * @property {HTMLElement} mount
  * @property {boolean} tailwind
  * @property {() => boolean} canOpen
@@ -56,7 +61,8 @@ export class SettingsDialog {
    */
   constructor({
     trigger,
-    settings,
+    layout,
+    links,
     mount,
     tailwind,
     canOpen,
@@ -71,9 +77,7 @@ export class SettingsDialog {
 
     this.#dialog = this.#createDialog(tailwind);
     this.#status = this.#createStatus();
-    for (const setting of settings) {
-      this.#addToggle(setting, onToggle);
-    }
+    this.#addContent(layout, links, onToggle);
     this.#prepareIcons();
     this.#dialog.append(this.#status);
     this.#addCloseButton();
@@ -111,7 +115,7 @@ export class SettingsDialog {
 
   #addCloseButton() {
     const close = document.createElement("button");
-    close.className = `wdp-settings-close justify-self-end ${buttonClasses}`;
+    close.className = `wdp-settings-close justify-self-end ${controlClasses}`;
     close.type = "button";
     close.textContent = "Close";
     close.addEventListener("click", () => this.close(), {
@@ -152,38 +156,153 @@ export class SettingsDialog {
   }
 
   /**
+   * @param {SettingsLayout} layout
+   * @param {LinkItem[]} links
+   * @param {(id: string) => void} onToggle
+   */
+  #addContent(layout, links, onToggle) {
+    const content = document.createElement("div");
+    content.className = "wdp-settings-content grid min-w-0 gap-3";
+
+    if (layout.groups.length || layout.ungrouped.length) {
+      content.append(this.#createControls(layout, onToggle));
+    }
+    if (links.length) {
+      content.append(this.#createLinks(links));
+    }
+    if (content.childElementCount) {
+      this.#dialog.append(content);
+    }
+  }
+
+  /**
+   * @param {SettingsLayout} layout
+   * @param {(id: string) => void} onToggle
+   */
+  #createControls(layout, onToggle) {
+    const controls = document.createElement("div");
+    controls.className =
+      "wdp-settings-controls grid min-w-0 content-start gap-3";
+    for (const group of layout.groups) {
+      controls.append(this.#createGroup(group, onToggle));
+    }
+    for (const setting of layout.ungrouped) {
+      this.#addToggle(controls, setting, onToggle);
+    }
+    return controls;
+  }
+
+  /**
+   * @param {ResolvedGroup} group
+   * @param {(id: string) => void} onToggle
+   */
+  #createGroup({ id, direction, settings }, onToggle) {
+    const group = document.createElement("div");
+    const flowClasses =
+      direction === "row" ? "flex flex-wrap items-start" : "grid";
+    group.className = `wdp-settings-group min-w-0 gap-3 ${flowClasses}`;
+    group.dataset.wdpSettingsGroup = id;
+    group.dataset.wdpSettingsDirection = direction;
+    for (const setting of settings) {
+      this.#addToggle(group, setting, onToggle);
+    }
+    return group;
+  }
+
+  /**
+   * @param {LinkItem[]} links
+   */
+  #createLinks(links) {
+    const container = document.createElement("div");
+    container.className = "wdp-settings-links grid min-w-0 content-start gap-3";
+
+    const description = document.createElement("span");
+    description.className = visuallyHiddenClasses;
+    description.id = `${this.#dialog.id}-new-tab`;
+    description.textContent = "Opens in a new tab.";
+    container.append(description);
+
+    for (const { label, href, icon } of links) {
+      const anchor = document.createElement("a");
+      anchor.className = `wdp-settings-link flex flex-wrap items-center gap-x-[.6em] gap-y-[.4em] underline ${controlClasses}`;
+      anchor.href = href;
+      anchor.target = "_blank";
+      anchor.rel = "noopener";
+      anchor.setAttribute("aria-describedby", description.id);
+      const text = document.createElement("span");
+      text.className = "wdp-settings-label";
+      text.textContent = label;
+      anchor.append(this.#createIconContainer(icon), text);
+      container.append(anchor);
+    }
+    return container;
+  }
+
+  /**
+   * @param {HTMLElement} container
    * @param {ToggleSetting} setting
    * @param {(id: string) => void} onToggle
    */
-  #addToggle(setting, onToggle) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `wdp-settings-toggle group/settings flex flex-wrap items-center gap-x-[.6em] gap-y-[.4em] text-start ${buttonClasses}`;
-
-    const label = document.createElement("span");
-    label.textContent = setting.configuration.label;
-    const state = document.createElement("span");
-    state.className = stateClasses;
-    state.setAttribute("aria-hidden", "true");
-    const icon = this.#createIconContainer(setting.configuration.icon);
-
-    const reason = document.createElement("p");
-    reason.className = "wdp-settings-reason m-0";
-    reason.id = `${this.#dialog.id}-reason-${this.#controls.size + 1}`;
-    reason.hidden = true;
-    button.append(icon, label, state);
-    button.addEventListener("click", () => onToggle(setting.id), {
+  #addToggle(container, setting, onToggle) {
+    const { item, ...control } = this.#createToggle(setting);
+    control.button.addEventListener("click", () => onToggle(setting.id), {
       signal: this.#events.signal,
     });
     this.#controls.set(setting.id, {
       setting,
-      button,
-      state,
-      icon,
+      ...control,
       iconNodes: new Map(),
-      reason,
     });
-    this.#dialog.append(button, reason);
+    container.append(item);
+  }
+
+  /**
+   * @param {ToggleSetting} setting
+   */
+  #createToggle(setting) {
+    const {
+      appearance,
+      label: labelText,
+      icon: iconConfiguration,
+    } = setting.configuration;
+    const item = document.createElement("div");
+    item.className = "wdp-settings-item grid min-w-0 max-w-full";
+    item.dataset.wdpSetting = setting.id;
+    item.dataset.wdpSettingsAppearance = appearance;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `wdp-settings-toggle group/settings flex flex-wrap items-center gap-x-[.6em] gap-y-[.4em] text-start ${controlClasses}`;
+
+    const label = document.createElement("span");
+    label.className =
+      appearance === "icon-only"
+        ? `wdp-settings-label ${visuallyHiddenClasses}`
+        : "wdp-settings-label";
+    label.textContent = labelText;
+    const state = this.#createToggleState(appearance);
+    const icon = this.#createIconContainer(iconConfiguration);
+
+    const reason = document.createElement("p");
+    reason.className = "wdp-settings-reason m-0 mt-1";
+    reason.id = `${this.#dialog.id}-reason-${this.#controls.size + 1}`;
+    reason.hidden = true;
+    button.append(icon, label, state);
+    item.append(button, reason);
+    return { item, button, state, icon, reason };
+  }
+
+  /**
+   * @param {ToggleAppearance} appearance
+   */
+  #createToggleState(appearance) {
+    const state = document.createElement("span");
+    state.className =
+      appearance === "text"
+        ? `${stateClasses} px-[.45em]`
+        : `${stateClasses} inline-grid min-h-[1.3em] min-w-[1.3em] place-items-center leading-none`;
+    state.setAttribute("aria-hidden", "true");
+    return state;
   }
 
   /**
@@ -248,7 +367,11 @@ export class SettingsDialog {
     }
     reason.textContent = unavailableReason;
     reason.hidden = !unavailableReason;
-    state.textContent = value ? "On" : "Off";
+    if (configuration.appearance === "text") {
+      state.textContent = value ? "On" : "Off";
+    } else {
+      state.textContent = value ? "✓" : "";
+    }
     const iconName =
       typeof configuration.icon === "string"
         ? configuration.icon

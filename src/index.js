@@ -1,8 +1,12 @@
 import { FullscreenSetting } from "./fullscreen-setting.js";
+import { LinkItem } from "./link-item.js";
 import { PreferencesStore } from "./preferences-store.js";
 import { SettingsDialog } from "./settings-dialog.js";
+import { SettingsLayout } from "./settings-layout.js";
 import { resolveSettings } from "./settings.js";
 
+/** @import {LinkConfiguration} from "./link-item.js" */
+/** @import {LayoutGroup} from "./settings-layout.js" */
 /** @import {SettingMap} from "./settings.js" */
 /** @import {ToggleSetting} from "./toggle-setting.js" */
 
@@ -42,6 +46,8 @@ const unsupportedFullscreenTargets = [
  * @typedef {object} SettingsOptions
  * @property {HTMLButtonElement} [trigger]
  * @property {SettingMap<Id>} [settings]
+ * @property {readonly LayoutGroup<NoInfer<Id>>[]} [layout]
+ * @property {readonly LinkConfiguration[]} [links]
  * @property {boolean} [persist]
  * @property {string} [storageKey]
  * @property {boolean} [tailwind]
@@ -76,6 +82,8 @@ export class Settings extends EventTarget {
     const {
       trigger,
       configuration,
+      layout,
+      links,
       persist,
       storageKey,
       tailwind,
@@ -85,6 +93,8 @@ export class Settings extends EventTarget {
       throw new Error("Create Settings after the page markup is available.");
     }
     const resolvedSettings = resolveSettings(configuration, fullscreenTarget);
+    const resolvedLayout = new SettingsLayout(layout, resolvedSettings);
+    const resolvedLinks = LinkItem.fromConfiguration(links, document.baseURI);
 
     this.#settings = new Map(
       resolvedSettings.map((setting) => [setting.id, setting]),
@@ -94,7 +104,12 @@ export class Settings extends EventTarget {
       fullscreen instanceof FullscreenSetting ? fullscreen : undefined;
     this.#store = persist ? new PreferencesStore(storageKey) : undefined;
     this.#preferences = this.#loadPreferences(resolvedSettings);
-    this.#dialog = this.#createDialog(trigger, resolvedSettings, tailwind);
+    this.#dialog = this.#createDialog(
+      trigger,
+      resolvedLayout,
+      resolvedLinks,
+      tailwind,
+    );
     for (const setting of resolvedSettings) {
       this.#refresh(setting);
       setting.subscribe(
@@ -114,6 +129,8 @@ export class Settings extends EventTarget {
     const {
       trigger,
       settings: configuration,
+      layout = [],
+      links = [],
       persist = true,
       storageKey = "wdp-settings",
       tailwind = false,
@@ -150,6 +167,8 @@ export class Settings extends EventTarget {
     return {
       trigger,
       configuration,
+      layout,
+      links,
       persist,
       storageKey,
       tailwind,
@@ -171,14 +190,16 @@ export class Settings extends EventTarget {
 
   /**
    * @param {HTMLButtonElement | undefined} trigger
-   * @param {ToggleSetting[]} settings
+   * @param {SettingsLayout} layout
+   * @param {LinkItem[]} links
    * @param {boolean} tailwind
    */
-  #createDialog(trigger, settings, tailwind) {
+  #createDialog(trigger, layout, links, tailwind) {
     const target = this.#fullscreen?.target;
     return new SettingsDialog({
       trigger,
-      settings,
+      layout,
+      links,
       tailwind,
       mount:
         target && target !== document.documentElement ? target : document.body,

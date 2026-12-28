@@ -2,17 +2,21 @@ import { isIconName } from "./icons.js";
 import { Setting } from "./setting.js";
 
 /** @typedef {string | {enabled: string, disabled: string}} ToggleIcon */
+/** @typedef {"text" | "checkmark" | "icon-only"} ToggleAppearance */
 /**
- * @typedef {object} ToggleConfiguration
+ * @typedef {object} ToggleFields
  * @property {"toggle"} type
  * @property {string} label
  * @property {boolean} defaultValue
  * @property {string} [enabledText]
  * @property {string} [disabledText]
- * @property {ToggleIcon} [icon]
  */
 
-/** @extends {Setting<ToggleConfiguration>} */
+/** @typedef {{appearance?: Exclude<ToggleAppearance, "icon-only">, icon?: ToggleIcon} | {appearance: "icon-only", icon: ToggleIcon}} ToggleAppearanceConfiguration */
+/** @typedef {ToggleFields & ToggleAppearanceConfiguration} ToggleConfiguration */
+/** @typedef {ToggleFields & {appearance: ToggleAppearance, icon?: ToggleIcon}} ResolvedToggleConfiguration */
+
+/** @extends {Setting<ResolvedToggleConfiguration>} */
 export class ToggleSetting extends Setting {
   #configuration;
 
@@ -29,7 +33,7 @@ export class ToggleSetting extends Setting {
   }
 
   /**
-   * @returns {ToggleConfiguration}
+   * @returns {ResolvedToggleConfiguration}
    */
   get configuration() {
     return this.#configuration;
@@ -73,11 +77,17 @@ export class ToggleSetting extends Setting {
   /**
    * @param {string} id
    * @param {Record<string, unknown>} configuration
-   * @returns {ToggleConfiguration}
+   * @returns {ResolvedToggleConfiguration}
    */
   static #validateConfiguration(id, configuration) {
-    const { label, defaultValue, enabledText, disabledText, icon } =
-      configuration;
+    const {
+      label,
+      defaultValue,
+      enabledText,
+      disabledText,
+      icon,
+      appearance = "text",
+    } = configuration;
     if (typeof label !== "string" || !label.trim()) {
       throw Setting.invalidConfiguration(
         id,
@@ -102,7 +112,25 @@ export class ToggleSetting extends Setting {
         "must be a string",
       );
     }
+    if (
+      appearance !== "text" &&
+      appearance !== "checkmark" &&
+      appearance !== "icon-only"
+    ) {
+      throw Setting.invalidConfiguration(
+        id,
+        "appearance",
+        'must be "text", "checkmark", or "icon-only"',
+      );
+    }
     const settingIcon = ToggleSetting.#validateIcon(id, icon);
+    if (appearance === "icon-only" && settingIcon === undefined) {
+      throw Setting.invalidConfiguration(
+        id,
+        "icon",
+        'is required for "icon-only" appearance',
+      );
+    }
     return {
       type: "toggle",
       label,
@@ -110,6 +138,7 @@ export class ToggleSetting extends Setting {
       enabledText,
       disabledText,
       icon: settingIcon,
+      appearance,
     };
   }
 

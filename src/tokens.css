@@ -1,4 +1,5 @@
 :root {
+  --wdp-settings-dialog-width: 25rem;
   --wdp-settings-background: #fff;
   --wdp-settings-text-color: #222;
   --wdp-settings-border-color: #767676;

@@ -51,6 +51,25 @@ it("rejects a fullscreen default because fullscreen comes from the browser", () 
 });
 
 const toggle = { type: "toggle", label: "Custom", defaultValue: true };
+
+it("uses text appearance by default and resolves icon-only and checkmark overrides", () => {
+  const settings = resolveSettings({
+    music: { appearance: "icon-only", icon: "volume-2" },
+    reducedMotion: { appearance: "checkmark" },
+  });
+  const appearances = settings.map(
+    ({ configuration }) => configuration.appearance,
+  );
+
+  expect(appearances).toEqual([
+    "text",
+    "icon-only",
+    "checkmark",
+    "text",
+    "text",
+  ]);
+});
+
 it("accepts a pair of approved icon names", () => {
   const icon = { enabled: "lightbulb", disabled: "lightbulb-off" };
   const settings = resolveSettings({ custom: { ...toggle, icon } });
@@ -70,6 +89,16 @@ it.each([
     /custom.*defaultValue/,
   ],
   ["an unknown icon", { ...toggle, icon: "missing" }, /custom.*icon/],
+  [
+    "an unknown appearance",
+    { ...toggle, appearance: "slider" },
+    /custom.*appearance/,
+  ],
+  [
+    "icon-only without an icon",
+    { ...toggle, appearance: "icon-only" },
+    /custom.*icon/,
+  ],
   [
     "a catalog icon outside the approved set",
     { ...toggle, icon: "grid-2x2-plus" },

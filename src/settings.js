@@ -4,9 +4,10 @@ import { ReducedMotionSetting } from "./reduced-motion-setting.js";
 import { Setting } from "./setting.js";
 import { ToggleSetting } from "./toggle-setting.js";
 
-/** @import {ToggleConfiguration} from "./toggle-setting.js" */
-/** @typedef {Omit<Partial<ToggleConfiguration>, "defaultValue"> & {defaultValue?: never}} FullscreenConfiguration */
-/** @typedef {boolean | Partial<ToggleConfiguration>} BuiltInOverride */
+/** @import {ToggleAppearanceConfiguration, ToggleConfiguration, ToggleFields} from "./toggle-setting.js" */
+/** @typedef {Partial<ToggleFields> & ToggleAppearanceConfiguration} BuiltInConfiguration */
+/** @typedef {Omit<Partial<ToggleFields>, "defaultValue"> & ToggleAppearanceConfiguration & {defaultValue?: never}} FullscreenConfiguration */
+/** @typedef {boolean | BuiltInConfiguration} BuiltInOverride */
 /**
  * @typedef {object} BuiltInSettings
  * @property {BuiltInOverride} [sfx]
@@ -21,7 +22,7 @@ import { ToggleSetting } from "./toggle-setting.js";
  */
 
 /**
- * @type {ReadonlyMap<string, Partial<ToggleConfiguration>>}
+ * @type {ReadonlyMap<string, BuiltInConfiguration>}
  */
 const builtIns = new Map([
   ["sfx", { type: "toggle", label: "Sound effects", defaultValue: true }],
@@ -36,8 +37,15 @@ const builtIns = new Map([
 
 /**
  * @param {string} id
+ */
+export function isBuiltInSetting(id) {
+  return builtIns.has(id);
+}
+
+/**
+ * @param {string} id
  * @param {unknown} entry
- * @param {Partial<ToggleConfiguration> | undefined} defaults
+ * @param {BuiltInConfiguration | undefined} defaults
  * @param {HTMLElement} [fullscreenTarget]
  */
 function createSetting(id, entry, defaults, fullscreenTarget) {
@@ -52,6 +60,7 @@ function createSetting(id, entry, defaults, fullscreenTarget) {
     );
   }
 
+  /** @type {Record<string, unknown>} */
   const configuration = { ...defaults, ...entry };
   if (configuration.type !== "toggle") {
     throw Setting.invalidConfiguration(id, "type", "is unknown");

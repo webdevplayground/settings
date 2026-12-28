@@ -5,10 +5,21 @@ new Settings();
 new Settings({
   settings: {
     sfx: false,
-    music: { defaultValue: false },
-    fullscreen: { label: "Bigger" },
-    hints: { type: "toggle", label: "Hints", defaultValue: true, icon: "star" },
+    music: { defaultValue: false, appearance: "icon-only", icon: "volume-2" },
+    reducedMotion: { appearance: "checkmark" },
+    fullscreen: { label: "Bigger", appearance: "icon-only", icon: "star" },
+    hints: {
+      type: "toggle",
+      label: "Hints",
+      defaultValue: true,
+      appearance: "icon-only",
+      icon: { enabled: "lightbulb", disabled: "lightbulb-off" },
+    },
   },
+  layout: [
+    { id: "mixed", items: ["hints", "music"], direction: "row" },
+  ] as const,
+  links: [{ label: "Help", url: "/help", icon: "star" }] as const,
 });
 
 new FullSettings({
@@ -28,3 +39,24 @@ new Settings({ settings: { hints: true } });
 new Settings({ settings: { hints: { label: "Hints" } } });
 // @ts-expect-error Browsers determine fullscreen state.
 new Settings({ settings: { fullscreen: { defaultValue: false } } });
+// @ts-expect-error Appearance is limited to the supported toggle appearances.
+new Settings({ settings: { sfx: { appearance: "slider" } } });
+// @ts-expect-error An icon-only built-in requires an icon.
+new Settings({ settings: { music: { appearance: "icon-only" } } });
+// @ts-expect-error An icon-only fullscreen setting requires an icon.
+new Settings({ settings: { fullscreen: { appearance: "icon-only" } } });
+new Settings({
+  settings: {
+    // @ts-expect-error An icon-only custom setting requires an icon.
+    hints: {
+      type: "toggle",
+      label: "Hints",
+      defaultValue: true,
+      appearance: "icon-only",
+    },
+  },
+});
+// @ts-expect-error Only built-in and configured custom setting IDs can be grouped.
+new Settings({ layout: [{ id: "audio", items: ["missing"] }] });
+// @ts-expect-error A link requires a URL.
+new Settings({ links: [{ label: "Help" }] });

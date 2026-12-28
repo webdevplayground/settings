@@ -3,7 +3,10 @@
 .wdp-settings-dialog[data-wdp-settings-style="css"] {
   box-sizing: border-box;
   margin: auto;
-  width: min(25rem, calc(100% - min(2rem, 6vw)));
+  width: min(
+    var(--wdp-settings-dialog-width, 25rem),
+    calc(100% - min(2rem, 6vw))
+  );
   max-height: calc(100% - 2rem);
   overflow: auto;
   border: 1px solid var(--wdp-settings-border-color);
@@ -27,7 +30,8 @@
   margin: 0;
 }
 
-.wdp-settings-dialog[data-wdp-settings-style="css"] button {
+.wdp-settings-dialog[data-wdp-settings-style="css"] button,
+.wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-link {
   box-sizing: border-box;
   min-height: 2.75rem;
   min-width: 0;
@@ -42,7 +46,9 @@
   cursor: pointer;
 }
 
-.wdp-settings-dialog[data-wdp-settings-style="css"] button:focus-visible {
+.wdp-settings-dialog[data-wdp-settings-style="css"] button:focus-visible,
+.wdp-settings-dialog[data-wdp-settings-style="css"]
+  .wdp-settings-link:focus-visible {
   outline: 3px solid
     var(--wdp-settings-focus-color, var(--wdp-settings-accent-color));
   outline-offset: 2px;
@@ -54,7 +60,34 @@
   opacity: 0.7;
 }
 
-.wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-toggle {
+.wdp-settings-dialog[data-wdp-settings-style="css"]
+  :is(
+    .wdp-settings-content,
+    .wdp-settings-controls,
+    .wdp-settings-links,
+    .wdp-settings-group
+  ) {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.wdp-settings-dialog[data-wdp-settings-style="css"]
+  .wdp-settings-group[data-wdp-settings-direction="row"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-item {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.wdp-settings-dialog[data-wdp-settings-style="css"]
+  :is(.wdp-settings-toggle, .wdp-settings-link) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -62,10 +95,33 @@
   text-align: start;
 }
 
+.wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-link {
+  text-decoration: underline;
+}
+
+.wdp-settings-dialog[data-wdp-settings-style="css"]
+  .wdp-settings-reason:not([hidden]) {
+  margin-block-start: 0.25rem;
+}
+
 .wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-state {
   margin-inline-start: auto;
   padding-inline: 0.45em;
   border: 1px solid currentColor;
+}
+
+.wdp-settings-dialog[data-wdp-settings-style="css"]
+  :is(
+    [data-wdp-settings-appearance="checkmark"],
+    [data-wdp-settings-appearance="icon-only"]
+  )
+  .wdp-settings-state {
+  display: inline-grid;
+  min-width: 1.3em;
+  min-height: 1.3em;
+  place-items: center;
+  padding-inline: 0;
+  line-height: 1;
 }
 
 .wdp-settings-dialog[data-wdp-settings-style="css"]
@@ -83,6 +139,19 @@
   display: block;
   width: 1.2em;
   height: 1.2em;
+}
+
+.wdp-settings-dialog[data-wdp-settings-style="css"]
+  .wdp-settings-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .wdp-settings-dialog[data-wdp-settings-style="css"] .wdp-settings-status:empty {
